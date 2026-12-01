@@ -180,7 +180,8 @@ input, select { font: inherit; color: inherit; }
 /* ---------- Sem cursor de texto piscando fora de campos editáveis ---------- */
 html, body { caret-color: transparent; }
 input, textarea, select, [contenteditable="true"] { caret-color: var(--accent); }
-button, .tx, .card, .pill, .legend, .chips, .seg, .month-nav, .brand, .fab, .eyebrow { -webkit-user-select: none; user-select: none; }
+/* Só os controles puramente gráficos não selecionam; todo o texto continua selecionável e copiável. */
+.month-nav button, .fab, .icon-btn, .grabber { -webkit-user-select: none; user-select: none; }
 
 /* ---------- Página de categoria ---------- */
 .back-link { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
@@ -197,3 +198,4 @@ button, .tx, .card, .pill, .legend, .chips, .seg, .month-nav, .brand, .fab, .eye
 .seg-sm { display: inline-grid; grid-template-columns: repeat(2, auto); font-size: 13px; letter-spacing: 0; }
 .seg-sm button { padding: 6px 14px; font-size: 13px; }
 @media (max-width: 520px) { .back-link { font-size: 0; gap: 0; padding: 0 12px; } .back-link span { font-size: 22px; } }
+.tx, .legend button { -webkit-user-select: text; user-select: text; }

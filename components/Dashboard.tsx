@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, METHODS, catById, methodLabel, type Expense } from "@/lib/categories";
-import { addMonths, brl, brlParts, dayLabel, dayShort, daysInMonth, monthLabel, monthName, monthShort, todayISO, ymOf } from "@/lib/format";
+import { addMonths, brl, brlParts, dayLabel, dayShort, daysInMonth, isSelectingText, monthLabel, monthName, monthShort, todayISO, ymOf } from "@/lib/format";
 import { Donut, LineChart, type Slice } from "./Charts";
 import ExpenseSheet from "./ExpenseSheet";
 import { useExpenses, useMonthFromUrl, type Draft } from "./useExpenses";
@@ -309,7 +309,7 @@ export default function Dashboard() {
                 {items.map((e) => {
                   const c = catById(e.category);
                   return (
-                    <button className="tx" key={e.id} onClick={() => setSheet({ open: true, editing: e })}>
+                    <button className="tx" key={e.id} onClick={() => !isSelectingText() && setSheet({ open: true, editing: e })}>
                       <span className="tx-ic" style={{ background: c.color }}>{c.label[0]}</span>
                       <span style={{ minWidth: 0 }}>
                         <div className="tx-name">{e.description || c.label}</div>

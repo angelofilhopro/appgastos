@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { catById, methodLabel, type Expense } from "@/lib/categories";
-import { addMonths, brl, brlParts, dayLabel, dayShort, monthLabel, monthName, monthShort, todayISO, ymOf } from "@/lib/format";
+import { addMonths, brl, brlParts, dayLabel, dayShort, monthLabel, isSelectingText, monthName, monthShort, todayISO, ymOf } from "@/lib/format";
 import { LineChart, fmtPct } from "./Charts";
 import ExpenseSheet from "./ExpenseSheet";
 import { useExpenses, useMonthFromUrl, type Draft } from "./useExpenses";
@@ -73,7 +73,7 @@ export default function CategoryView({ id }: { id: string }) {
   if (sort === "date") for (const e of sorted) groups.set(e.date, [...(groups.get(e.date) ?? []), e]);
 
   const row = (e: Expense) => (
-    <button className="tx" key={e.id} onClick={() => setSheet({ open: true, editing: e })}>
+    <button className="tx" key={e.id} onClick={() => !isSelectingText() && setSheet({ open: true, editing: e })}>
       <span className="tx-ic" style={{ background: cat.color }}>{(e.description || cat.label)[0].toUpperCase()}</span>
       <span style={{ minWidth: 0 }}>
         <div className="tx-name">{e.description || cat.label}</div>

@@ -43,3 +43,6 @@ export const dayLabel = (iso: string) => {
   return `${w[0].toUpperCase()}${w.slice(1)}, ${dd} de ${MONTHS[mm - 1]}`;
 };
 export const dayShort = (iso: string) => `${Number(iso.slice(8, 10))}/${iso.slice(5, 7)}`;
+
+/** true quando o usuário acabou de selecionar texto (para um clique não abrir a linha). */
+export const isSelectingText = () => typeof window !== "undefined" && !!window.getSelection()?.toString();

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { brl, brlShort } from "@/lib/format";
+import { brl, brlShort, isSelectingText } from "@/lib/format";
 
 /* ================= Donut ================= */
 export type Slice = { id: string; label: string; color: string; value: number };
@@ -57,7 +57,7 @@ export function Donut({ data, total, onSelect }: { data: Slice[]; total: number;
               onPointerLeave={() => setActive(null)}
               onFocus={() => setActive(d.id)}
               onBlur={() => setActive(null)}
-              onClick={() => onSelect?.(d.id)}
+              onClick={() => !isSelectingText() && onSelect?.(d.id)}
               aria-label={`Ver lançamentos de ${d.label}`}
             >
               <span className="sw" style={{ background: d.color }} />
