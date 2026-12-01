@@ -118,7 +118,7 @@ export default function Dashboard() {
 
   async function saveBudget(cents: number) {
     const res = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget: cents }) });
-    if (res.ok) { setSettings(await res.json()); setBudgetOpen(false); flash("Orçamento atualizado"); }
+    if (res.ok) { const b = await res.json(); setSettings((prev) => ({ ...prev, ...b })); setBudgetOpen(false); flash("Orçamento atualizado"); }
   }
 
   function exportCsv() {
@@ -167,6 +167,7 @@ export default function Dashboard() {
           </button>
           {menuOpen && (
             <div className="menu" onMouseLeave={() => setMenuOpen(false)}>
+              {settings.multiUser && settings.user && <div className="menu-user">Conectado como <b>{settings.user}</b></div>}
               <button onClick={() => { setBudgetOpen(true); setMenuOpen(false); }}>Definir orçamento mensal</button>
               {!isCurrent && <button onClick={() => { setMonth(currentYm); setMenuOpen(false); }}>Voltar ao mês atual</button>}
               <button onClick={exportCsv}>Exportar CSV</button>

@@ -37,4 +37,4 @@ export type Expense = {
   createdAt: number;
 };
 
-export type Settings = { budget: number }; // orçamento mensal em centavos (0 = sem orçamento)
+export type Settings = { budget: number; user?: string; multiUser?: boolean }; // orçamento em centavos (0 = sem orçamento)
