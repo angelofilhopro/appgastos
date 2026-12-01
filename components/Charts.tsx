@@ -5,7 +5,7 @@ import { brl, brlShort } from "@/lib/format";
 /* ================= Donut ================= */
 export type Slice = { id: string; label: string; color: string; value: number };
 
-export function Donut({ data, total }: { data: Slice[]; total: number }) {
+export function Donut({ data, total, onSelect }: { data: Slice[]; total: number; onSelect?: (id: string) => void }) {
   const [active, setActive] = useState<string | null>(null);
   const R = 80, SW = 22, C = 2 * Math.PI * R, GAP = data.length > 1 ? 3 : 0;
   let offset = 0;
@@ -29,31 +29,43 @@ export function Donut({ data, total }: { data: Slice[]; total: number }) {
               style={{ transition: "stroke-width .2s, opacity .2s", opacity: active && active !== d.id ? 0.35 : 1, cursor: "pointer" }}
               onPointerEnter={() => setActive(d.id)}
               onPointerLeave={() => setActive(null)}
-              onClick={() => setActive(active === d.id ? null : d.id)}
+              onClick={() => onSelect?.(d.id)}
             />
           );
           offset += len;
           return el;
         })}
-        <text x="100" y="94" textAnchor="middle" fontSize="12" fontWeight="600" fill="#6e6e73">
+        <text x="100" y={act ? 86 : 94} textAnchor="middle" fontSize="12" fontWeight="600" fill="#6e6e73">
           {act ? act.label : "Total"}
         </text>
-        <text x="100" y="118" textAnchor="middle" fontSize="20" fontWeight="800" fill="#0a0a0a" letterSpacing="-0.5" className="num">
+        <text x="100" y={act ? 110 : 118} textAnchor="middle" fontSize="20" fontWeight="800" fill="#0a0a0a" letterSpacing="-0.5" className="num">
           {brlShort(act ? act.value : total)}
         </text>
+        {act && (
+          <text x="100" y="128" textAnchor="middle" fontSize="11" fontWeight="500" fill="#a1a1a6" className="num">
+            {fmtPct(act.value / total)} do total
+          </text>
+        )}
       </svg>
       <ul className="legend">
         {data.map((d) => (
-          <li
-            key={d.id}
-            className={active === d.id ? "active" : ""}
-            onPointerEnter={() => setActive(d.id)}
-            onPointerLeave={() => setActive(null)}
-          >
-            <span className="sw" style={{ background: d.color }} />
-            <span>{d.label}</span>
-            <span className="pct num">{Math.round((d.value / total) * 100)}%</span>
-            <span className="val num">{brl(d.value)}</span>
+          <li key={d.id}>
+            <button
+              type="button"
+              className={active === d.id ? "active" : ""}
+              onPointerEnter={() => setActive(d.id)}
+              onPointerLeave={() => setActive(null)}
+              onFocus={() => setActive(d.id)}
+              onBlur={() => setActive(null)}
+              onClick={() => onSelect?.(d.id)}
+              aria-label={`Ver lançamentos de ${d.label}`}
+            >
+              <span className="sw" style={{ background: d.color }} />
+              <span>{d.label}</span>
+              <span className="pct num">{fmtPct(d.value / total)}</span>
+              <span className="val num">{brl(d.value)}</span>
+              <span className="chev" aria-hidden>›</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -113,6 +125,8 @@ export function LineChart({
   }
 
   const grid = [0.5, 1].map((f) => niceMax * f);
+  // Cada rótulo precisa de ~36px; em telas estreitas mostramos menos rótulos.
+  const step = Math.max(everyLabel, Math.ceil((n * 36) / (W - PL - PR)));
   const hi = hover ?? null;
 
   return (
@@ -156,7 +170,7 @@ export function LineChart({
           ),
         )}
         {labels.map((l, i) =>
-          i % everyLabel === 0 || i === n - 1 ? (
+          (i % step === 0 && (i === n - 1 || n - 1 - i >= step)) || i === n - 1 ? (
             <text key={i} x={x(i)} y={H - 8} fontSize="11" textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
               fill={i === highlight ? "#0a0a0a" : "#a1a1a6"} fontWeight={i === highlight ? 700 : 500}>{l}</text>
           ) : null,
@@ -177,6 +191,13 @@ export function LineChart({
       )}
     </div>
   );
+}
+
+/** 36% · 4,2% · <1% — uma casa decimal só abaixo de 10%. */
+export function fmtPct(f: number) {
+  const p = f * 100;
+  if (p > 0 && p < 1) return "<1%";
+  return p < 10 ? `${p.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : `${Math.round(p)}%`;
 }
 
 function niceCeil(v: number) {

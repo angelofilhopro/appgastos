@@ -39,6 +39,7 @@ export const dayLabel = (iso: string) => {
   if (iso === `${y.getFullYear()}-${pad(y.getMonth() + 1)}-${pad(y.getDate())}`) return "Ontem";
   const [yy, mm, dd] = iso.split("-").map(Number);
   const d = new Date(yy, mm - 1, dd);
-  return `${WD[d.getDay()]}, ${dd} de ${MONTHS[mm - 1]}`;
+  const w = WD[d.getDay()];
+  return `${w[0].toUpperCase()}${w.slice(1)}, ${dd} de ${MONTHS[mm - 1]}`;
 };
 export const dayShort = (iso: string) => `${Number(iso.slice(8, 10))}/${iso.slice(5, 7)}`;

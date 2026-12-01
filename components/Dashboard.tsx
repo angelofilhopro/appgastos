@@ -1,33 +1,20 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CATEGORIES, METHODS, catById, methodLabel, type Expense, type Settings } from "@/lib/categories";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CATEGORIES, METHODS, catById, methodLabel, type Expense } from "@/lib/categories";
 import { addMonths, brl, brlParts, dayLabel, dayShort, daysInMonth, monthLabel, monthName, monthShort, todayISO, ymOf } from "@/lib/format";
 import { Donut, LineChart, type Slice } from "./Charts";
 import ExpenseSheet from "./ExpenseSheet";
-
-type Draft = Omit<Expense, "id" | "createdAt">;
+import { useExpenses, useMonthFromUrl, type Draft } from "./useExpenses";
 
 export default function Dashboard() {
-  const [expenses, setExpenses] = useState<Expense[] | null>(null);
-  const [settings, setSettings] = useState<Settings>({ budget: 0 });
-  const [loadError, setLoadError] = useState("");
-  const [month, setMonth] = useState(() => ymOf(todayISO()));
+  const router = useRouter();
+  const { expenses, settings, setSettings, loadError, toast, flash, save, remove } = useExpenses();
+  const [month, setMonth] = useMonthFromUrl();
   const [sheet, setSheet] = useState<{ open: boolean; editing?: Expense }>({ open: false });
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [toast, setToast] = useState("");
-
-  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 1800); };
-
-  const load = useCallback(async () => {
-    const [e, s] = await Promise.all([fetch("/api/expenses"), fetch("/api/settings")]);
-    if (e.status === 401) { window.location.href = "/login"; return; }
-    if (!e.ok) { setLoadError((await e.json().catch(() => ({}))).error ?? "Erro ao carregar"); return; }
-    setExpenses(await e.json());
-    if (s.ok) setSettings(await s.json());
-  }, []);
-  useEffect(() => { load(); }, [load]);
 
   const today = todayISO();
   const currentYm = ymOf(today);
@@ -113,17 +100,8 @@ export default function Dashboard() {
   /* ---------------- Ações ---------------- */
   async function saveExpense(d: Draft): Promise<string | null> {
     const editing = sheet.editing;
-    const res = await fetch(editing ? `/api/expenses/${editing.id}` : "/api/expenses", {
-      method: editing ? "PUT" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(d),
-    });
-    if (!res.ok) return (await res.json().catch(() => ({}))).error ?? "Erro ao salvar";
-    const saved: Expense = await res.json();
-    setExpenses((prev) => {
-      const rest = (prev ?? []).filter((e) => e.id !== saved.id);
-      return [saved, ...rest].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-    });
+    const saved = await save(d, editing);
+    if (typeof saved === "string") return saved;
     setSheet({ open: false });
     if (!editing) setMonth(ymOf(saved.date));
     flash(editing ? "Alterações salvas" : `${brl(saved.amount)} adicionado`);
@@ -131,11 +109,12 @@ export default function Dashboard() {
   }
 
   async function removeExpense(id: string) {
-    await fetch(`/api/expenses/${id}`, { method: "DELETE" });
-    setExpenses((prev) => (prev ?? []).filter((e) => e.id !== id));
+    await remove(id);
     setSheet({ open: false });
     flash("Lançamento excluído");
   }
+
+  const openCategory = (id: string) => router.push(`/categoria/${id}?m=${month}`);
 
   async function saveBudget(cents: number) {
     const res = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ budget: cents }) });
@@ -268,7 +247,8 @@ export default function Dashboard() {
             <div className="card white span-8">
               <div className="card-title">Por categoria</div>
               <h3>Para onde foi o dinheiro</h3>
-              {s.total > 0 ? <Donut data={s.slices} total={s.total} /> : <div className="empty">Nenhum gasto neste mês.</div>}
+              {s.total > 0 && <div className="kpi-sub" style={{ marginTop: -12, marginBottom: 14 }}>Toque numa categoria para ver os lançamentos.</div>}
+              {s.total > 0 ? <Donut data={s.slices} total={s.total} onSelect={openCategory} /> : <div className="empty">Nenhum gasto neste mês.</div>}
             </div>
 
             <div className="card white span-12">

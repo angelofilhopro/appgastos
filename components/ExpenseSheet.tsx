@@ -7,19 +7,21 @@ type Draft = Omit<Expense, "id" | "createdAt">;
 
 export default function ExpenseSheet({
   initial,
+  defaultCategory,
   lastMethod,
   onClose,
   onSave,
   onDelete,
 }: {
   initial?: Expense;
+  defaultCategory?: string;
   lastMethod: string;
   onClose: () => void;
   onSave: (d: Draft) => Promise<string | null>;
   onDelete?: () => Promise<void>;
 }) {
   const [digits, setDigits] = useState(initial ? String(initial.amount) : "");
-  const [category, setCategory] = useState(initial?.category ?? "");
+  const [category, setCategory] = useState(initial?.category ?? defaultCategory ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [date, setDate] = useState(initial?.date ?? todayISO());
   const [method, setMethod] = useState(initial?.method ?? lastMethod);

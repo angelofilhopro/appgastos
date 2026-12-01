@@ -68,8 +68,10 @@ input, select { font: inherit; color: inherit; }
 .donut-wrap { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; }
 @media (max-width: 520px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } }
 .legend { list-style: none; display: grid; gap: 4px; width: 100%; }
-.legend li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 10px; align-items: center; font-size: 14px; padding: 7px 8px; border-radius: 10px; cursor: default; }
-.legend li.active { background: #fff; }
+.legend button { width: 100%; display: grid; grid-template-columns: 10px 1fr auto auto 12px; gap: 10px; align-items: center; font-size: 14px; padding: 8px 8px; border-radius: 10px; text-align: left; transition: background .15s; }
+.legend button.active, .legend button:hover { background: var(--card); }
+.legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend .chev { color: var(--ink-3); font-size: 18px; line-height: 1; text-align: right; }
 .legend .sw { width: 10px; height: 10px; border-radius: 3px; }
 .legend .pct { color: var(--ink-2); font-size: 13px; width: 40px; text-align: right; }
 .legend .val { font-weight: 700; }
@@ -90,7 +92,7 @@ input, select { font: inherit; color: inherit; }
 
 /* ---------- Transactions ---------- */
 .tx-group { margin-bottom: 18px; }
-.tx-day { font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0 4px 8px; display: flex; justify-content: space-between; text-transform: capitalize; }
+.tx-day { font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0 4px 8px; display: flex; justify-content: space-between; }
 .tx-list { background: var(--card); border-radius: 20px; overflow: hidden; }
 .tx { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; text-align: left; }
 .tx + .tx { border-top: 1px solid var(--line); }
@@ -174,3 +176,24 @@ input, select { font: inherit; color: inherit; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { flex: 1 1 auto; justify-content: flex-start; }
 .chip span { overflow: visible; }
+
+/* ---------- Sem cursor de texto piscando fora de campos editáveis ---------- */
+html, body { caret-color: transparent; }
+input, textarea, select, [contenteditable="true"] { caret-color: var(--accent); }
+button, .tx, .card, .pill, .legend, .chips, .seg, .month-nav, .brand, .fab, .eyebrow { -webkit-user-select: none; user-select: none; }
+
+/* ---------- Página de categoria ---------- */
+.back-link { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.back-link span { font-size: 20px; line-height: 1; margin-top: -2px; }
+.back-link:hover { background: var(--card-2); }
+.topbar-spacer { width: 40px; }
+@media (min-width: 521px) { .topbar-spacer { width: 128px; } }
+.cat-eyebrow { display: flex; align-items: center; gap: 8px; }
+.cat-eyebrow i { width: 12px; height: 12px; border-radius: 4px; }
+.place-row { display: grid; gap: 6px; }
+.place-head { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.place-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.place-head .v { font-weight: 700; }
+.seg-sm { display: inline-grid; grid-template-columns: repeat(2, auto); font-size: 13px; letter-spacing: 0; }
+.seg-sm button { padding: 6px 14px; font-size: 13px; }
+@media (max-width: 520px) { .back-link { font-size: 0; gap: 0; padding: 0 12px; } .back-link span { font-size: 22px; } }

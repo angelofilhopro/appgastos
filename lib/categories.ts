@@ -1,5 +1,5 @@
 // Edite à vontade: id é o que fica salvo no banco, então evite renomear ids já usados.
-// As 8 cores seguem uma paleta validada para daltonismo; "outros" é sempre cinza.
+// As 8 cores seguem uma paleta validada para daltonismo; "parcelas" é grafite e "outros" é cinza claro.
 export const CATEGORIES = [
   { id: "alimentacao", label: "Alimentação", color: "#257de0" },
   { id: "mercado", label: "Mercado", color: "#f47230" },
@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { id: "lazer", label: "Lazer", color: "#008a17" },
   { id: "compras", label: "Compras", color: "#6a4ce2" },
   { id: "assinaturas", label: "Assinaturas", color: "#ec4647" },
+  { id: "parcelas", label: "Parcelas", color: "#48484a" },
   { id: "outros", label: "Outros", color: "#a1a1a6" },
 ] as const;
 
